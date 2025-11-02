@@ -1,0 +1,45 @@
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Subscription Plans</title>
+    <link rel="stylesheet" th:href="@{/css/vertical-layout-light/style.css}" />
+</head>
+<body>
+<div class="container">
+    <h2>Subscription Plans</h2>
+    <div th:if="${#lists.isEmpty(plans)}">No plans yet.</div>
+    <div class="row" th:each="p : ${plans}">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h4 th:text="${p.planName}"></h4>
+                    <p>
+                        <span th:text="${p.currency}"></span>
+                        <b th:text="${p.price}"></b>
+                        <span th:text="${p.duration}"></span>
+                    </p>
+                    <p th:text="${p.features}"></p>
+                    <form method="post" th:action="@{/api/payment/process}" onsubmit="return pay(this)">
+                        <input type="hidden" name="userId" value="demo-user"/>
+                        <input type="hidden" name="planId" th:value="${p.id}"/>
+                        <input type="hidden" name="currency" th:value="${p.currency}"/>
+                        <input type="hidden" name="amount" th:value="${p.price}"/>
+                        <input type="hidden" name="paymentType" value="UPI"/>
+                        <input type="email" name="email" placeholder="Email to receive invoice" required/>
+                        <button type="submit" class="btn btn-primary">Buy</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+async function pay(form){
+  const data = Object.fromEntries(new FormData(form).entries());
+  const res = await fetch(form.action,{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+  const json = await res.json();
+  alert('Payment done: '+json.transactionId);
+  return false;
+}
+</script>
+</body>
+</html>
